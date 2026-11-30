@@ -1,0 +1,6 @@
+-r requirements.txt
+tensorflow==2.16.2
+keras==3.3.3
+scikit-learn==1.5.2
+matplotlib==3.9.2
+py7zr==0.20.8

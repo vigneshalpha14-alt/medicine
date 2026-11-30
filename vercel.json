@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "backend/app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,Dataset/**,data_cache/**,uploads/**,results/**,models/**,.venv/**,esp32_cam_example/**}"
+    }
+  }
+}

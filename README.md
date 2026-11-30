@@ -43,7 +43,10 @@ medicine/
 ├── tests/                      Automated tests and a real dataset image fixture
 ├── uploads/                    UUID-stored upload and inspection images
 ├── data_cache/                 Generated nested-archive cache; not original data
-└── requirements.txt            Python dependencies
+├── pyproject.toml              Vercel Flask entrypoint
+├── vercel.json                 Vercel function configuration
+├── requirements.txt            Runtime dependencies
+└── requirements-training.txt  Runtime plus dataset analysis and training dependencies
 ```
 
 ## 3. Windows and VS Code setup
@@ -63,17 +66,17 @@ Open `C:\Users\ASUS\Documents\medicine` in VS Code, then open a PowerShell termi
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-training.txt
 ```
 
 If PowerShell blocks script activation, use the Command Prompt terminal instead:
 
 ```bat
 .venv\Scripts\activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-training.txt
 ```
 
-TensorFlow is a large dependency. The web server can still start without a trained model; TensorFlow is imported only when an actual model file is loaded.
+TensorFlow is a large dependency and is listed only in `requirements-training.txt`. The web server can still start without a trained model; TensorFlow is imported only when an actual model file is loaded. Vercel installs the smaller runtime-only `requirements.txt`.
 
 ### 3.3 Start the website
 
@@ -317,6 +320,21 @@ Confirm the board and computer are on the same network, use the IP printed by th
 **Inspection always says RECHECK REQUIRED**
 
 Check model availability, image quality, OCR availability, selected reference, extracted fields, confidence, and the listed decision reasons.
+
+## 12. Vercel deployment
+
+The Vercel Flask entrypoint is configured as `backend.app:app` in `pyproject.toml`. Deploy from the repository root and keep the default Flask preset.
+
+Vercel Functions have a read-only application filesystem apart from `/tmp`. On Vercel, the SQLite database and uploaded images are therefore stored under `/tmp/medicine`; they are temporary and are not durable across function instances or cold starts. The original local folders are still used when running on localhost.
+
+Vercel installs only `requirements.txt`, which contains runtime packages. Install `requirements-training.txt` locally when dataset analysis or TensorFlow training is required.
+
+Cloud deployment limitations:
+
+- Tesseract is not installed by default, so OCR label verification may remain unavailable.
+- A trained model is not deployed because `models/` is ignored; inspection remains `RECHECK REQUIRED` without a genuine trained model.
+- Vercel cannot reach an ESP32-CAM on a private local network. Browser webcam capture and image upload remain the usable remote inputs.
+- For durable history, uploaded files, OCR, and model inference, use a persistent host with SQLite/file storage or migrate to managed database and object storage.
 #   m e d i c i n e  
  #   m e d i c i n e  
  

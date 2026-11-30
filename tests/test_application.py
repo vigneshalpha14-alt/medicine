@@ -224,6 +224,7 @@ class IsolatedAPITests(unittest.TestCase):
         cls.temporary = tempfile.TemporaryDirectory()
         root = Path(cls.temporary.name)
         config.BASE_DIR = root
+        config.RUNTIME_DIR = root
         config.FRONTEND_DIR = ROOT / "frontend"
         config.RESULT_DIR = root / "results"
         config.DB_PATH = config.RESULT_DIR / "test.sqlite3"

@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+RUNTIME_DIR = Path("/tmp/medicine") if os.getenv("VERCEL") == "1" else BASE_DIR
 DATASET_DIR = BASE_DIR / "Dataset"
 DATA_CACHE_DIR = BASE_DIR / "data_cache"
 MODEL_DIR = BASE_DIR / "models"
@@ -9,11 +10,11 @@ MODEL_PATH = MODEL_DIR / "medicine_model.keras"
 CLASS_NAMES_PATH = MODEL_DIR / "class_names.json"
 MODEL_METADATA_PATH = MODEL_DIR / "model_metadata.json"
 
-UPLOAD_DIR = BASE_DIR / "uploads"
+UPLOAD_DIR = RUNTIME_DIR / "uploads"
 INSPECTION_IMAGE_DIR = UPLOAD_DIR / "inspections"
-RESULT_DIR = BASE_DIR / "results"
+RESULT_DIR = RUNTIME_DIR / "results"
 REPORT_DIR = BASE_DIR / "reports"
-DB_PATH = BASE_DIR / "results" / "medicine_inspection.sqlite3"
+DB_PATH = RESULT_DIR / "medicine_inspection.sqlite3"
 
 FRONTEND_DIR = BASE_DIR / "frontend"
 IMAGE_SIZE = (224, 224)

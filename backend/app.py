@@ -38,7 +38,7 @@ class APIError(ValueError):
 
 
 def _safe_relative(path: str) -> str:
-    return Path(path).resolve().relative_to(config.BASE_DIR.resolve()).as_posix()
+    return Path(path).resolve().relative_to(config.RUNTIME_DIR.resolve()).as_posix()
 
 
 def _store_image(data: bytes, directory: Path) -> tuple[Path, str]:
@@ -56,7 +56,7 @@ def _read_upload(upload_id: str) -> bytes:
         raise APIError("Upload ID was not found.", 404)
     path = Path(upload["stored_path"])
     if not path.is_absolute():
-        path = config.BASE_DIR / path
+        path = config.RUNTIME_DIR / path
     try:
         path.resolve().relative_to(config.UPLOAD_DIR.resolve())
     except ValueError as exc:
@@ -264,7 +264,7 @@ def create_app() -> Flask:
         inspection = database.get_inspection(inspection_id)
         if not inspection:
             raise APIError("Inspection was not found.", 404)
-        path = config.BASE_DIR / inspection["image_path"]
+        path = config.RUNTIME_DIR / inspection["image_path"]
         try:
             path.resolve().relative_to(config.INSPECTION_IMAGE_DIR.resolve())
         except ValueError as exc:
