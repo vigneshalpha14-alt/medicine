@@ -1,2 +1,15 @@
+[project]
+name = "medicine-packaging-inspection"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy==1.26.4",
+  "opencv-python-headless==4.10.0.84",
+  "Flask==3.0.3",
+  "Pillow==10.4.0",
+  "pytesseract==0.3.13",
+  "requests==2.32.3",
+]
+
 [tool.vercel]
 entrypoint = "app:app"

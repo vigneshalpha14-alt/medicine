@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from datetime import date
 from pathlib import Path
@@ -31,6 +32,16 @@ TEST_IMAGE_BYTES = encode_jpeg(np.full((128, 128, 3), 180, dtype=np.uint8))
 
 
 class ConfigurationTests(unittest.TestCase):
+    def test_vercel_manifest_includes_runtime_dependencies(self):
+        manifest = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        dependencies = {
+            requirement.split("==", 1)[0].lower()
+            for requirement in manifest["project"]["dependencies"]
+        }
+        self.assertTrue(
+            {"flask", "numpy", "opencv-python-headless", "pillow", "pytesseract", "requests"}.issubset(dependencies)
+        )
+
     def test_invalid_float_environment_values_use_defaults(self):
         for value in ("", " ", "abc", "nan", "inf", "-inf", "0", "-0.1", "1.1"):
             with self.subTest(value=value), patch.dict(os.environ, {"MODEL_CONFIDENCE_THRESHOLD": value}):
