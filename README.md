@@ -325,7 +325,7 @@ Check model availability, image quality, OCR availability, selected reference, e
 
 The Vercel Flask entrypoint is configured as `backend.app:app` in `pyproject.toml`. Deploy from the repository root and keep the default Flask preset.
 
-Vercel Functions have a read-only application filesystem apart from `/tmp`. On Vercel, the SQLite database and uploaded images are therefore stored under `/tmp/medicine`; they are temporary and are not durable across function instances or cold starts. The original local folders are still used when running on localhost.
+Vercel Functions have a read-only application filesystem apart from `/tmp`. The app detects a read-only project directory and falls back to `/tmp/medicine` even when Vercel system environment variables are disabled. On Vercel, the SQLite database and uploaded images are therefore temporary and are not durable across function instances or cold starts. The original local folders are still used when running on localhost.
 
 Vercel installs only `requirements.txt`, which contains runtime packages. Install `requirements-training.txt` locally when dataset analysis or TensorFlow training is required.
 

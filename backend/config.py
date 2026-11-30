@@ -1,8 +1,24 @@
 import os
+import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-RUNTIME_DIR = Path("/tmp/medicine") if os.getenv("VERCEL") == "1" else BASE_DIR
+
+
+def _select_runtime_dir() -> Path:
+    if os.getenv("VERCEL") == "1":
+        return Path(tempfile.gettempdir()) / "medicine"
+    try:
+        result_dir = BASE_DIR / "results"
+        result_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=result_dir):
+            pass
+    except OSError:
+        return Path(tempfile.gettempdir()) / "medicine"
+    return BASE_DIR
+
+
+RUNTIME_DIR = _select_runtime_dir()
 DATASET_DIR = BASE_DIR / "Dataset"
 DATA_CACHE_DIR = BASE_DIR / "data_cache"
 MODEL_DIR = BASE_DIR / "models"
