@@ -1,0 +1,75 @@
+{
+  "dataset_root": "C:\\Users\\ASUS\\Documents\\medicine\\Dataset",
+  "total_image_files_found": 1444,
+  "valid_images": 1444,
+  "labeled_images": 0,
+  "unclassified_valid_images": 1444,
+  "corrupted_images": 0,
+  "corrupted_examples": [],
+  "class_counts": {},
+  "class_count": 0,
+  "sources": {
+    "directories_with_images": [],
+    "archives": [
+      {
+        "path": "C:\\Users\\ASUS\\Documents\\medicine\\Dataset\\MedPackID A Dataset of Medicine Packaging and Pill\\MedPackID A Dataset of Medicine Packaging and Pill\\annotations_voc.zip",
+        "images": 0,
+        "class_counts": {},
+        "unclassified_images": 0,
+        "annotation_files": 1444
+      },
+      {
+        "path": "C:\\Users\\ASUS\\Documents\\medicine\\Dataset\\MedPackID A Dataset of Medicine Packaging and Pill\\MedPackID A Dataset of Medicine Packaging and Pill\\images.zip",
+        "images": 1444,
+        "class_counts": {},
+        "unclassified_images": 1444,
+        "annotation_files": 0
+      },
+      {
+        "path": "C:\\Users\\ASUS\\Documents\\medicine\\Dataset\\MedPackID A Dataset of Medicine Packaging and Pill\\MedPackID A Dataset of Medicine Packaging and Pill\\labels.zip",
+        "images": 0,
+        "class_counts": {},
+        "unclassified_images": 0,
+        "annotation_files": 1444
+      }
+    ],
+    "annotation_files": 2890,
+    "unclassified_images": 1444,
+    "seven_zip_archives": [
+      "C:\\Users\\ASUS\\Documents\\medicine\\Dataset\\SCOA Pharmaceutical Blister Image Dataset\\SCOA Pharmaceutical Blister Image Dataset\\SCOA_blister_images_v1.0.7z"
+    ],
+    "archive_errors": []
+  },
+  "annotations": {
+    "files_found": 2890,
+    "class_definitions": {
+      "0": "kemasan",
+      "1": "pil"
+    },
+    "yolo_object_counts": {
+      "kemasan": 899,
+      "pil": 641
+    },
+    "voc_object_counts": {
+      "Kemasan": 899,
+      "Pil": 641
+    },
+    "manifests": [],
+    "documentation_notes": [
+      "readme.md: label or annotation limitations are documented."
+    ],
+    "note": "Object annotations identify objects, not packaging defects, unless an object class explicitly describes a defect."
+  },
+  "suitable_for_classification": false,
+  "suitable_for_object_detection": true,
+  "duplicates": {
+    "algorithm": "SHA-256 exact hash plus 64-bit dHash Hamming distance <= 3",
+    "exact_duplicate_groups": 2,
+    "near_duplicate_groups_including_exact": 83,
+    "duplicate_images": 333,
+    "cross_label_duplicate_groups": 0
+  },
+  "split_status": "blocked",
+  "split_error": "Images are present, but no image-level class labels or defect annotations are available.",
+  "recommendation": "This dataset does not expose at least two image-level class folders. Do not invent defect labels. Use annotated object classes only for object detection, or provide a labeled classification folder structure."
+}

@@ -1,0 +1,30 @@
+{
+  "dataset": "SCOA Pharmaceutical Blister Image Dataset",
+  "inspected_on": "2026-11-29",
+  "original_archive": "Dataset/SCOA Pharmaceutical Blister Image Dataset/SCOA Pharmaceutical Blister Image Dataset/SCOA_blister_images_v1.0.7z",
+  "original_archive_modified": false,
+  "nested_zip_cache": "data_cache",
+  "image_files": 8532,
+  "image_format": "JPEG",
+  "resolutions": {
+    "1279x2275": 8404,
+    "2268x4032": 128
+  },
+  "included_documentation": [
+    "README",
+    "CC BY 4.0 license",
+    "MANIFEST.csv"
+  ],
+  "documented_missing_items": [
+    "bounding boxes",
+    "image-level defect labels",
+    "classification class folders",
+    "split manifests",
+    "checkpoints",
+    "experimental records"
+  ],
+  "suitable_for_classification": false,
+  "suitable_for_object_detection": false,
+  "duplicate_analysis": "Not claimed for SCOA; dataset_report.json duplicate counts apply to MedPackID.",
+  "note": "This source cannot be converted into good/defect classes without inventing labels. No model or accuracy is claimed."
+}

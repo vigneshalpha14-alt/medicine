@@ -1,0 +1,66 @@
+APPLICATION TEST REPORT
+Generated: 2026-11-29T17:52:37Z
+Workspace: C:\Users\ASUS\Documents\medicine
+
+AUTOMATED TESTS
+Command:
+  C:/Users/ASUS/.qoder/tmp/medicine-python/runtime/python.exe -m unittest discover -s tests -v
+
+Result:
+  34 tests run
+  34 passed
+  0 failed
+  0 errors
+
+Coverage:
+  - Real dataset fixture decoding
+  - Empty, invalid, and oversized image rejection
+  - Model input shape, dtype, and range
+  - Date parsing and OCR/reference verification outcomes
+  - Camera URL/path validation and unconfigured camera failures
+  - GOOD, RECHECK, MULTIPLE DEFECTS, unknown-class, low-confidence, and visual-cue decisions
+  - Invalid confidence thresholds
+  - Safe UUID upload storage and path containment
+  - Inspection, history, detail image, and report APIs
+  - Medicine reference CRUD and duplicate protection
+  - Settings validation
+  - Report filename allowlist
+  - Flask 12 MB request limit
+  - Nested archive cache reuse and unsafe member rejection
+  - SCOA report inclusion and allowlisted download
+
+Note:
+  The embedded Python runtime emitted a non-failing ResourceWarning from zipimport/re._compiler during the run. No test failed because of it.
+
+BROWSER VERIFICATION
+URL: http://localhost:5000
+Fixture: tests/fixtures/scoa_sample.jpg (real SCOA image, not fabricated)
+
+Observed:
+  - Dashboard loaded with backend online.
+  - Upload API returned HTTP 201.
+  - Selected the saved medicine reference through the UI.
+  - Inspection API returned HTTP 200.
+  - Final result was RECHECK REQUIRED.
+  - Predicted class was MODEL UNAVAILABLE with 0.0% confidence.
+  - OCR displayed UNAVAILABLE and did not claim a match.
+  - OpenCV visual cues were described as cues, not proof.
+  - History showed inspection #1.
+  - Detail modal loaded the stored inspection image.
+  - Reports showed 1 recheck, 0 good, and 0 defects.
+  - All ten dashboard sections rendered and navigation worked.
+  - Mobile layout and menu navigation worked.
+  - No browser console errors or warnings were observed.
+
+SERVER VERIFICATION
+  GET / -> HTTP 200
+  GET /api/status -> HTTP 200
+  PUT /api/settings -> HTTP 200 after settings serialization fix
+  Server restarted on 127.0.0.1:5000 with the corrected code.
+
+NOT TESTED WITH PHYSICAL HARDWARE OR EXTERNAL SERVICES
+  - No physical ESP32-CAM was available; failure handling was tested.
+  - Laptop webcam permission was not requested during automated testing.
+  - Tesseract OCR is not installed on this machine; unavailable behavior and mocked verification logic were tested.
+  - No trained model exists because the supplied datasets lack image-level defect labels.
+  - No training was repeated and no accuracy was fabricated.

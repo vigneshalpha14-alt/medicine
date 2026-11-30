@@ -1,0 +1,6 @@
+Training started: 2026-11-29T14:30:02.223011+00:00
+Selected dataset root: C:\Users\ASUS\Documents\medicine\Dataset
+Classes: {}
+Split counts: {}
+TRAINING BLOCKED: ValueError: At least two actual labeled classes are required. No model was trained.
+No successful model or accuracy is claimed.

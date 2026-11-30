@@ -1,0 +1,11 @@
+Dataset/
+data_cache/
+uploads/
+results/
+models/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/

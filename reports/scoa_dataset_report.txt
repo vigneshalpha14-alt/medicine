@@ -1,0 +1,38 @@
+SCOA PHARMACEUTICAL BLISTER IMAGE DATASET REPORT
+Inspection date: 2026-11-29
+
+Original archive:
+  Dataset/SCOA Pharmaceutical Blister Image Dataset/SCOA Pharmaceutical Blister Image Dataset/SCOA_blister_images_v1.0.7z
+
+Archive structure:
+  The outer 7z archive contains a nested ZIP payload.
+  The original 7z archive was not modified.
+  A generated copy of the nested ZIP is stored under data_cache/.
+
+Image inventory:
+  JPEG image entries: 8,532
+  Images at 1279 x 2275: 8,404
+  Images at 2268 x 4032: 128
+
+Included documentation:
+  README
+  CC BY 4.0 license
+  MANIFEST.csv
+
+Documented limitations:
+  No bounding boxes
+  No image-level defect labels
+  No classification class folders
+  No split manifests
+  No checkpoints
+  No experimental records
+
+Classification suitability:
+  Not suitable for supervised packaging-defect classification without new genuine labels.
+
+Duplicate analysis:
+  No SCOA duplicate counts are claimed. The duplicate counts in dataset_report.json apply to MedPackID.
+
+Training impact:
+  This source cannot be converted into good/defect classes without inventing labels.
+  No model was trained from SCOA and no accuracy is claimed.

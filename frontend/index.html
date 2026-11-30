@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-assisted medicine packaging inspection dashboard">
+  <title>MedPack AI Inspection</title>
+  <link rel="stylesheet" href="/frontend/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">+</div>
+        <div><strong>MedPack AI</strong><span>Quality inspection</span></div>
+      </div>
+      <nav aria-label="Dashboard navigation">
+        <button class="nav-item active" data-section="home"><span>01</span> Home Dashboard</button>
+        <button class="nav-item" data-section="camera"><span>02</span> Live Camera</button>
+        <button class="nav-item" data-section="upload"><span>03</span> Image Upload</button>
+        <button class="nav-item" data-section="inspection"><span>04</span> Medicine Inspection</button>
+        <button class="nav-item" data-section="results"><span>05</span> Defect Results</button>
+        <button class="nav-item" data-section="ocr"><span>06</span> OCR Verification</button>
+        <button class="nav-item" data-section="training"><span>07</span> Training Accuracy</button>
+        <button class="nav-item" data-section="history"><span>08</span> Inspection History</button>
+        <button class="nav-item" data-section="reports"><span>09</span> Reports</button>
+        <button class="nav-item" data-section="settings"><span>10</span> Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="dot" id="serverDot"></span>
+        <span id="serverLabel">Checking server</span>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+        <div><p class="eyebrow">PHARMACEUTICAL QUALITY CONTROL</p><h1 id="pageTitle">Home Dashboard</h1></div>
+        <div class="system-badges">
+          <span class="badge neutral" id="modelBadge">Model: checking</span>
+          <span class="badge neutral" id="ocrBadge">OCR: checking</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="page active" id="home">
+          <div class="hero">
+            <div><p class="eyebrow">AI-ASSISTED INSPECTION</p><h2>Inspect packaging. Verify labels. Record evidence.</h2><p>Use a webcam, ESP32-CAM, or uploaded image. Uncertain results are always sent for recheck.</p></div>
+            <button class="primary" data-go="upload">Start inspection</button>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><span>Total inspections</span><strong id="totalInspections">—</strong><small>Stored in SQLite</small></article>
+            <article class="stat-card good"><span>Good packages</span><strong id="goodInspections">—</strong><small>Verified physical + label</small></article>
+            <article class="stat-card defect"><span>Defect findings</span><strong id="defectInspections">—</strong><small>Physical, label, or multiple</small></article>
+            <article class="stat-card recheck"><span>Recheck required</span><strong id="recheckInspections">—</strong><small>Uncertain or unverified</small></article>
+          </div>
+          <div class="two-column">
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">SYSTEM READINESS</p><h3>Inspection capabilities</h3></div><button class="text-button" id="refreshReadiness">Refresh</button></div>
+              <div class="readiness-list">
+                <div class="readiness-row"><span>Defect classification model</span><strong id="readinessModel">Checking</strong></div>
+                <div class="readiness-row"><span>Tesseract OCR</span><strong id="readinessOcr">Checking</strong></div>
+                <div class="readiness-row"><span>Expected medicine references</span><strong id="readinessReferences">—</strong></div>
+                <div class="readiness-row"><span>ESP32-CAM</span><strong id="readinessCamera">Not configured</strong></div>
+              </div>
+              <div class="notice" id="readinessNotice">Loading system status…</div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h3>Latest inspections</h3></div><button class="text-button" data-go="history">View all</button></div>
+              <div id="recentList" class="recent-list"><p class="muted">No inspections loaded.</p></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="camera">
+          <div class="section-heading"><div><p class="eyebrow">IMAGE ACQUISITION</p><h2>Live Camera</h2></div><p>Browser permission is required before opening the laptop webcam.</p></div>
+          <div class="two-column">
+            <article class="panel">
+              <div class="panel-heading"><div><h3>Laptop webcam</h3><span class="badge neutral">Browser API</span></div></div>
+              <div class="camera-preview"><video id="webcamVideo" autoplay playsinline muted></video><div class="preview-placeholder" id="webcamPlaceholder">Webcam is off</div></div>
+              <div class="button-row"><button class="primary" id="startWebcam">Start camera</button><button id="stopWebcam" disabled>Stop</button><button class="secondary" id="captureWebcam" disabled>Capture image</button></div>
+              <p class="hint">The live preview stays in your browser. Only a captured frame is sent to the backend.</p>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><h3>ESP32-CAM</h3><span class="badge neutral" id="esp32Badge">Not connected</span></div></div>
+              <form id="esp32Form" class="form-grid">
+                <label>Base URL<input id="esp32Url" type="url" placeholder="http://192.168.1.50" required></label>
+                <label>Capture path<input id="esp32CapturePath" type="text" value="/capture" required></label>
+                <label>Stream path<input id="esp32StreamPath" type="text" value="/stream" required></label>
+                <div class="button-row"><button class="primary" type="submit">Test & connect</button><button type="button" id="disconnectEsp32">Disconnect</button></div>
+              </form>
+              <div class="camera-preview"><img id="esp32Feed" alt="ESP32-CAM live feed" hidden><div class="preview-placeholder" id="esp32Placeholder">No ESP32-CAM feed</div></div>
+              <div class="button-row"><button class="secondary" id="captureEsp32">Capture & inspect</button><button id="refreshEsp32Feed">Refresh feed</button></div>
+              <p class="hint" id="esp32Message">Enter the camera's local IP address. No credentials are stored.</p>
+            </article>
+          </div>
+          <article class="panel captured-panel">
+            <div class="panel-heading"><div><p class="eyebrow">CAPTURED FRAME</p><h3>Inspection image</h3></div><button class="secondary" data-go="inspection">Open inspection</button></div>
+            <div class="captured-layout"><img id="cameraCapturedImage" alt="Captured inspection frame" hidden><div class="preview-placeholder" id="cameraCapturedPlaceholder">Capture a frame to begin</div><div class="captured-actions"><p class="muted">Select an expected medicine reference on the inspection page before verifying a label.</p><button class="primary" data-go="inspection">Inspect captured image</button></div></div>
+          </article>
+        </section>
+
+        <section class="page" id="upload">
+          <div class="section-heading"><div><p class="eyebrow">IMAGE INPUT</p><h2>Image Upload</h2></div><p>JPG, JPEG, PNG, and BMP up to 12 MB.</p></div>
+          <article class="panel upload-panel">
+            <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Choose or drop an image">
+              <div class="upload-icon">↑</div><h3>Drop a medicine package image here</h3><p>or choose a file from your computer</p>
+              <input id="imageInput" type="file" accept=".jpg,.jpeg,.png,.bmp" hidden>
+              <button class="primary" type="button" id="chooseImage">Choose image</button>
+            </div>
+            <div class="upload-preview" id="uploadPreview" hidden><img id="uploadImage" alt="Uploaded medicine package"><div><h3 id="uploadFileName">—</h3><p class="muted" id="uploadFileSize">—</p><div class="button-row"><button class="primary" data-go="inspection">Continue to inspection</button><button id="replaceImage">Replace image</button></div></div></div>
+          </article>
+        </section>
+
+        <section class="page" id="inspection">
+          <div class="section-heading"><div><p class="eyebrow">COMBINED DECISION</p><h2>Medicine Inspection</h2></div><p>The system never marks an uncertain package as good.</p></div>
+          <div class="inspection-layout">
+            <article class="panel"><div class="panel-heading"><h3>Selected image</h3><span class="badge neutral" id="imageSourceBadge">No image</span></div><div class="inspection-image-wrap"><img id="inspectionImage" alt="Selected medicine package" hidden><div class="preview-placeholder" id="inspectionPlaceholder">Upload or capture an image first</div></div></article>
+            <article class="panel">
+              <form id="inspectForm" class="form-grid">
+                <label>Expected medicine reference<select id="medicineSelect" required><option value="">Select a reference</option></select></label>
+                <label>Minimum model confidence<input id="confidenceInput" type="number" min="0.01" max="1" step="0.01" value="0.65"></label>
+                <button class="primary" id="inspectButton" type="submit" disabled>Run inspection</button>
+              </form>
+              <div class="notice">Label verification requires a reference record. Without a trained model, readable OCR, and matching label data, the result remains RECHECK REQUIRED.</div>
+              <div id="finalResultCard" class="final-result pending"><span>FINAL STATUS</span><strong id="finalResult">NO INSPECTION</strong><p id="finalReason">Select an image and run an inspection.</p></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="results">
+          <div class="section-heading"><div><p class="eyebrow">PHYSICAL INSPECTION</p><h2>Defect Detection Results</h2></div><p>Classification reports a category, not an exact defect location.</p></div>
+          <div class="stats-grid">
+            <article class="stat-card"><span>Predicted class</span><strong id="predictedClass">—</strong><small>Actual model output</small></article>
+            <article class="stat-card"><span>Confidence</span><strong id="predictionConfidence">—</strong><small id="confidenceThresholdLabel">Threshold 65%</small></article>
+            <article class="stat-card"><span>Physical status</span><strong id="physicalStatus">—</strong><small>Model + image quality</small></article>
+            <article class="stat-card"><span>Image quality</span><strong id="qualityStatus">—</strong><small id="sharpnessLabel">Sharpness —</small></article>
+          </div>
+          <div class="two-column">
+            <article class="panel"><div class="panel-heading"><h3>Class probabilities</h3></div><div id="probabilityList" class="probability-list"><p class="muted">No prediction available.</p></div></article>
+            <article class="panel"><div class="panel-heading"><h3>OpenCV visual cues</h3></div><div id="physicalMetrics" class="metric-grid"><p class="muted">No image processed.</p></div><div id="physicalFindings" class="finding-list"></div><p class="hint">OpenCV cues can request manual recheck; they do not prove a defect or draw a bounding box.</p></article>
+          </div>
+          <article class="panel"><div class="panel-heading"><h3>Decision reasons</h3></div><ul id="reasonList" class="reason-list"><li class="muted">No inspection result yet.</li></ul></article>
+        </section>
+
+        <section class="page" id="ocr">
+          <div class="section-heading"><div><p class="eyebrow">LABEL VERIFICATION</p><h2>OCR Label Verification</h2></div><p>OCR text is compared with the selected SQLite reference.</p></div>
+          <div class="two-column">
+            <article class="panel"><div class="panel-heading"><h3>Extracted fields</h3><span class="badge neutral" id="ocrStatusBadge">No result</span></div><div class="field-grid"><div><span>Medicine name</span><strong id="ocrMedicineName">—</strong></div><div><span>Batch number</span><strong id="ocrBatch">—</strong></div><div><span>Manufacturing date</span><strong id="ocrManufacturing">—</strong></div><div><span>Expiry date</span><strong id="ocrExpiry">—</strong></div><div><span>OCR confidence</span><strong id="ocrConfidence">—</strong></div><div><span>Verification</span><strong id="labelVerificationStatus">—</strong></div></div></article>
+            <article class="panel"><div class="panel-heading"><h3>Raw OCR text</h3></div><pre id="ocrRawText" class="raw-text">No text extracted.</pre></article>
+          </div>
+          <article class="panel"><div class="panel-heading"><h3>Verification issues</h3></div><ul id="ocrIssues" class="reason-list"><li class="muted">No OCR result yet.</li></ul></article>
+        </section>
+
+        <section class="page" id="training">
+          <div class="section-heading"><div><p class="eyebrow">MODEL EVIDENCE</p><h2>Training Accuracy</h2></div><p>Values appear only after a real completed training run.</p></div>
+          <div class="stats-grid"><article class="stat-card"><span>Model</span><strong id="trainingModelState">—</strong><small>MobileNetV2 pipeline</small></article><article class="stat-card"><span>Test accuracy</span><strong id="testAccuracy">—</strong><small>Held-out test split</small></article><article class="stat-card"><span>Weighted F1</span><strong id="testF1">—</strong><small>Actual test labels</small></article><article class="stat-card"><span>Test samples</span><strong id="testSamples">—</strong><small>Duplicate-aware split</small></article></div>
+          <article class="panel"><div class="panel-heading"><h3>Dataset analysis</h3><a class="text-link" href="/api/reports/dataset_report.txt" download>Download report</a></div><div id="datasetSummary" class="readiness-list"><p class="muted">Dataset analysis has not completed.</p></div></article>
+          <div class="two-column"><article class="panel"><h3>Accuracy and loss</h3><img id="accuracyPlot" class="report-image" alt="Training accuracy and loss chart" hidden></article><article class="panel"><h3>Confusion matrix</h3><img id="confusionPlot" class="report-image" alt="Test confusion matrix" hidden></article></div>
+          <article class="panel"><div class="panel-heading"><h3>Classification report</h3></div><pre id="classificationReport" class="raw-text">No completed test evaluation is available.</pre><div class="button-row"><a class="secondary button-link" data-training-report href="/api/reports/accuracy_report.txt" download>Accuracy report</a><a class="secondary button-link" href="/api/reports/training_report.txt" download>Training report</a></div></article>
+        </section>
+
+        <section class="page" id="history">
+          <div class="section-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Inspection History</h2></div><button class="secondary" id="refreshHistory">Refresh</button></div>
+          <article class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>ID</th><th>Date</th><th>Medicine</th><th>Predicted class</th><th>Confidence</th><th>Final result</th><th></th></tr></thead><tbody id="historyBody"><tr><td colspan="7" class="muted">Loading history…</td></tr></tbody></table></div></article>
+        </section>
+
+        <section class="page" id="reports">
+          <div class="section-heading"><div><p class="eyebrow">QUALITY ANALYTICS</p><h2>Reports</h2></div><button class="secondary" id="refreshReport">Refresh</button></div>
+          <div class="stats-grid"><article class="stat-card"><span>Average confidence</span><strong id="reportAverage">—</strong><small>Stored predictions</small></article><article class="stat-card good"><span>Good</span><strong id="reportGood">—</strong></article><article class="stat-card defect"><span>Defects</span><strong id="reportDefects">—</strong></article><article class="stat-card recheck"><span>Recheck</span><strong id="reportRecheck">—</strong></article></div>
+          <article class="panel"><div class="panel-heading"><h3>Result distribution</h3></div><div id="reportDistribution" class="distribution"><p class="muted">No inspection data.</p></div></article>
+          <article class="panel"><div class="panel-heading"><h3>Downloadable evidence</h3></div><div class="download-grid"><a href="/api/reports/dataset_report.txt" download>Dataset report</a><a href="/api/reports/scoa_dataset_report.txt" download>SCOA report</a><a href="/api/reports/scoa_dataset_report.json" download>SCOA JSON</a><a href="/api/reports/training_report.txt" download>Training report</a><a data-training-report href="/api/reports/accuracy_report.txt" download>Accuracy report</a><a data-training-report href="/api/reports/accuracy_report.json" download>Accuracy JSON</a><a data-training-report href="/api/reports/confusion_matrix.png" download>Confusion matrix</a></div></article>
+        </section>
+
+        <section class="page" id="settings">
+          <div class="section-heading"><div><p class="eyebrow">CONFIGURATION</p><h2>Settings</h2></div><p>Manage expected medicine details and inspection thresholds.</p></div>
+          <div class="two-column">
+            <article class="panel"><div class="panel-heading"><h3>Expected medicine reference</h3></div><form id="medicineForm" class="form-grid"><input id="medicineId" type="hidden"><label>Medicine name<input id="medicineName" required placeholder="Example medicine name"></label><label>Batch number<input id="medicineBatch" required placeholder="BATCH-001"></label><div class="form-grid two"><label>Manufacturing date<input id="medicineManufacturing" type="date" required></label><label>Expiry date<input id="medicineExpiry" type="date" required></label></div><label>Notes<input id="medicineNotes" placeholder="Optional reference notes"></label><div class="button-row"><button class="primary" type="submit">Save reference</button><button type="button" id="resetMedicineForm">Clear</button></div></form></article>
+            <article class="panel"><div class="panel-heading"><h3>Inspection settings</h3></div><form id="settingsForm" class="form-grid"><label>Default model confidence threshold<input id="settingsThreshold" type="number" min="0.01" max="1" step="0.01" value="0.65" required></label><button class="primary" type="submit">Save threshold</button></form><div class="notice"><strong>Important limitations</strong><p>No dataset labels are currently available for packaging defect classes. A trained model is required for a GOOD PACKAGE decision. OCR alone does not prove label correctness.</p></div></article>
+          </div>
+          <article class="panel"><div class="panel-heading"><h3>Saved references</h3><span class="badge neutral" id="medicineCountBadge">0 records</span></div><div class="table-scroll"><table><thead><tr><th>Medicine</th><th>Batch</th><th>Manufactured</th><th>Expires</th><th>Notes</th><th></th></tr></thead><tbody id="medicineBody"><tr><td colspan="6" class="muted">Loading references…</td></tr></tbody></table></div></article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="detailModal" hidden><div class="modal-card"><div class="panel-heading"><h3 id="modalTitle">Inspection details</h3><button class="text-button" id="closeModal" aria-label="Close details">Close</button></div><img id="modalImage" alt="Inspection evidence" hidden><pre id="modalContent" class="raw-text"></pre></div></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="/frontend/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+DATASET ANALYSIS REPORT
+Generated: 2026-11-29T14:46:50.707061+00:00
+Root: C:\Users\ASUS\Documents\medicine\Dataset
+Image files found: 1444
+Valid images: 1444
+Corrupted images: 0
+Class counts:
+Split counts: {}
+Suitable for classification: False
+Suitable for object detection: True
+Split status: blocked
+Recommendation: This dataset does not expose at least two image-level class folders. Do not invent defect labels. Use annotated object classes only for object detection, or provide a labeled classification folder structure.
