@@ -1,8 +1,41 @@
+import logging
+import math
 import os
 import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+LOGGER = logging.getLogger(__name__)
+
+
+def _env_float(name: str, default: float, minimum: float, maximum: float) -> float:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        LOGGER.warning("Ignoring invalid %s; using the default.", name)
+        return default
+    if not math.isfinite(value) or not minimum < value <= maximum:
+        LOGGER.warning("Ignoring out-of-range %s; using the default.", name)
+        return default
+    return value
+
+
+def _env_int(name: str, default: int, minimum: int) -> int:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        LOGGER.warning("Ignoring invalid %s; using the default.", name)
+        return default
+    if value < minimum:
+        LOGGER.warning("Ignoring out-of-range %s; using the default.", name)
+        return default
+    return value
 
 
 def _select_runtime_dir() -> Path:
@@ -36,8 +69,8 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 IMAGE_SIZE = (224, 224)
 RANDOM_SEED = 42
 MAX_UPLOAD_BYTES = 12 * 1024 * 1024
-MODEL_CONFIDENCE_THRESHOLD = float(os.getenv("MODEL_CONFIDENCE_THRESHOLD", "0.65"))
-OCR_CONFIDENCE_THRESHOLD = float(os.getenv("OCR_CONFIDENCE_THRESHOLD", "45"))
-MIN_IMAGES_PER_CLASS = int(os.getenv("MIN_IMAGES_PER_CLASS", "5"))
+MODEL_CONFIDENCE_THRESHOLD = _env_float("MODEL_CONFIDENCE_THRESHOLD", 0.65, 0.0, 1.0)
+OCR_CONFIDENCE_THRESHOLD = _env_float("OCR_CONFIDENCE_THRESHOLD", 45.0, 0.0, 100.0)
+MIN_IMAGES_PER_CLASS = _env_int("MIN_IMAGES_PER_CLASS", 5, 1)
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp"}
 TESSERACT_CMD = os.getenv("TESSERACT_CMD", "")

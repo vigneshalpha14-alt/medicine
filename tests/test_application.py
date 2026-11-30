@@ -1,4 +1,6 @@
 import io
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -26,6 +28,67 @@ from backend.predict import InspectionService
 FIXTURE = ROOT / "tests" / "fixtures" / "scoa_sample.jpg"
 FIXTURE_BYTES = FIXTURE.read_bytes()
 TEST_IMAGE_BYTES = encode_jpeg(np.full((128, 128, 3), 180, dtype=np.uint8))
+
+
+class ConfigurationTests(unittest.TestCase):
+    def test_invalid_float_environment_values_use_defaults(self):
+        for value in ("", " ", "abc", "nan", "inf", "-inf", "0", "-0.1", "1.1"):
+            with self.subTest(value=value), patch.dict(os.environ, {"MODEL_CONFIDENCE_THRESHOLD": value}):
+                self.assertEqual(config._env_float("MODEL_CONFIDENCE_THRESHOLD", 0.65, 0.0, 1.0), 0.65)
+
+    def test_invalid_integer_environment_values_use_defaults(self):
+        for value in ("", " ", "abc", "5.5", "0", "-1"):
+            with self.subTest(value=value), patch.dict(os.environ, {"MIN_IMAGES_PER_CLASS": value}):
+                self.assertEqual(config._env_int("MIN_IMAGES_PER_CLASS", 5, 1), 5)
+
+    def test_valid_environment_values_are_preserved(self):
+        with patch.dict(
+            os.environ,
+            {
+                "MODEL_CONFIDENCE_THRESHOLD": "0.8",
+                "OCR_CONFIDENCE_THRESHOLD": "55",
+                "MIN_IMAGES_PER_CLASS": "7",
+            },
+        ):
+            self.assertEqual(config._env_float("MODEL_CONFIDENCE_THRESHOLD", 0.65, 0.0, 1.0), 0.8)
+            self.assertEqual(config._env_float("OCR_CONFIDENCE_THRESHOLD", 45.0, 0.0, 100.0), 55.0)
+            self.assertEqual(config._env_int("MIN_IMAGES_PER_CLASS", 5, 1), 7)
+
+    def test_root_entrypoint_survives_invalid_vercel_environment(self):
+        env = os.environ.copy()
+        env.update(
+            {
+                "VERCEL": "1",
+                "MODEL_CONFIDENCE_THRESHOLD": "",
+                "OCR_CONFIDENCE_THRESHOLD": "not-a-number",
+                "MIN_IMAGES_PER_CLASS": "0",
+            }
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            env["TMP"] = temporary
+            env["TEMP"] = temporary
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "import sys; "
+                    f"sys.path.insert(0, {str(ROOT)!r}); "
+                    "import app; from backend import config; from flask import Flask; "
+                    "assert isinstance(app.app, Flask); "
+                    "client = app.app.test_client(); "
+                    "assert client.get('/').status_code == 200; "
+                    "assert client.get('/api/status').status_code == 200; "
+                    "assert config.MODEL_CONFIDENCE_THRESHOLD == 0.65; "
+                    "assert config.OCR_CONFIDENCE_THRESHOLD == 45.0; "
+                    "assert config.MIN_IMAGES_PER_CLASS == 5",
+                ],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
 
 
 class ImageProcessingTests(unittest.TestCase):
